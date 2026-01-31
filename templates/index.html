@@ -1,0 +1,302 @@
+{% extends 'base.html' %} 
+{% block title %}Bosh sahifa{% endblock %} 
+{% block content %}
+<h2 class="page-title">📋 Qarorlar jadvali</h2>
+
+<div class="filter-card">
+  <form method="get" class="filter-form">
+    <input type="text" name="title" placeholder="🔍 Sarlavha" class="filter-input" />
+
+    <select name="mood" class="filter-input">
+      <option value="">😊 Kayfiyat</option>
+      <option value="happy">Xursand</option>
+      <option value="neutral">Oddiy</option>
+      <option value="sad">Xafa</option>
+      <option value="angry">Jahli chiqqan</option>
+    </select>
+
+    <select name="importance" class="filter-input">
+      <option value="">⭐ Muhimlik</option>
+      <option value="1">1</option>
+      <option value="2">2</option>
+      <option value="3">3</option>
+      <option value="4">4</option>
+      <option value="5">5</option>
+    </select>
+
+    <select name="is_successful" class="filter-input">
+      <option value="">✔ Holat</option>
+      <option value="1">Muvaffaqiyatli</option>
+      <option value="0">Muvaffaqiyatsiz</option>
+    </select>
+
+    <button type="submit" class="filter-btn">Qidirish</button>
+  </form>
+
+  <!-- alohida form -->
+  <form method="post" action="{% url 'decision_clear_all' %}">
+    {% csrf_token %}
+    <button
+      type="submit"
+      class="clearall"
+      onclick="return confirm('Rostan ham hamma qarorlarni o‘chirmoqchimisiz?');"
+    >
+      Clear all
+    </button>
+  </form>
+</div>
+
+
+<div class="table-wrapper">
+  <table class="decision-table">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Sarlavha</th>
+        <th>Muhimlik</th>
+        <th>Kayfiyat</th>
+        <th>Sana</th>
+        <th>Holat</th>
+        <th>Amallar</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for decision in decisions %}
+      <tr
+        class="{% if decision.is_successful %}row-success{% else %}row-fail{% endif %}"
+      >
+        <td>{{ forloop.counter }}</td>
+        <td class="title">{{ decision.title }}</td>
+        <td>⭐ {{ decision.importance }}/5</td>
+        <td class="mood">{{ decision.get_mood_display }}</td>
+        <td>{{ decision.decision_date|date:"d.m.Y" }}</td>
+        <td>
+          {% if decision.is_successful %}
+          <span class="status success">✔Succed</span>
+          {% else %}
+          <span class="status fail">✖Unsucced</span>
+          {% endif %}
+        </td>
+        <td>
+          <div class="action-buttons">
+            <!-- Yangilash -->
+            <a
+              href="{% url 'decision_update' decision.id %}"
+              class="update-btn"
+            >
+              <span>✏️</span>Yangilash
+            </a>
+
+            <!-- O‘chirish -->
+            <form
+              method="post"
+              action="{% url 'delete_decision' decision.id %}"
+              style="display: inline"
+            >
+              {% csrf_token %}
+              <button type="submit" class="delete-btn">
+                <span>🗑</span>O‘chirish
+              </button>
+            </form>
+            <a href="{% url 'decision_read' decision.id %}">
+              <button class="batafsil">Batafsil</button>
+            </a>
+          </div>
+        </td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="7" class="empty">Maʼlumot topilmadi</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<style>
+  /* Jadval konteyneri */
+  .table-wrapper {
+    width: 100%;
+    background: rgba(255, 255, 255, 0.06);
+    backdrop-filter: blur(12px);
+    border-radius: 14px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+    padding: 34px;
+    margin-top: 24px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  /* Umumiy jadval */
+  .decision-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: "Inter", sans-serif;
+    color: #e5e7eb;
+  }
+
+  /* Header */
+  .decision-table thead {
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  .decision-table th {
+    padding: 14px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #facc15;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+  }
+
+  /* Body */
+  .decision-table td {
+    padding: 14px 16px;
+    font-size: 14px;
+    font-weight: 400;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  /* Hover */
+  .decision-table tbody tr {
+    transition: background 0.25s ease;
+  }
+
+  .decision-table tbody tr:hover {
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  /* Status */
+  .status {
+    width: 100%;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 400;
+  }
+
+  /* Muvaffaqiyatli */
+  .status.success {
+    color: #22c55e;
+    background: rgba(34, 197, 94, 0.15);
+    border: 1px solid rgba(34, 197, 94, 0.3);
+  }
+
+  /* Muvaffaqiyatsiz */
+  .status.fail {
+    width: 100%;
+    color: #ef4444;
+    background: rgba(239, 68, 68, 0.15);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+  }
+
+  /* Satr ranglari */
+  .row-success {
+    background: rgba(34, 197, 94, 0.05);
+  }
+
+  .row-fail {
+    background: rgba(239, 68, 68, 0.05);
+  }
+
+  /* Matnlar */
+  .title {
+    font-weight: 600;
+    color: #ffffff;
+  }
+
+  .result-text {
+    color: #d1d5db;
+    max-width: 260px;
+  }
+
+  /* Bo‘sh holat */
+  .empty {
+    text-align: center;
+    color: #9ca3af;
+    font-style: italic;
+    padding: 20px 0;
+  }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .decision-table th,
+    .decision-table td {
+      padding: 10px 10px;
+      font-size: 13px;
+    }
+  }
+
+  .delete-btn {
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    gap: 1px;
+    background: linear-gradient(135deg, #ef4444, #b91c1c);
+    color: #ffffff;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow:
+      0 6px 20px rgba(239, 68, 68, 0.45),
+      inset 0 0 0 rgba(255, 255, 255, 0);
+    transition: all 0.25s ease;
+  }
+
+  /* Ikonka */
+  .delete-btn span {
+    font-size: 15px;
+    line-height: 1;
+  }
+
+  /* Hover */
+  .delete-btn:hover {
+    transform: translateY(-2px) scale(1.02);
+    box-shadow:
+      0 10px 30px rgba(239, 68, 68, 0.7),
+      inset 0 0 20px rgba(255, 255, 255, 0.15);
+  }
+
+  /* Bosilganda */
+  .delete-btn:active {
+    transform: scale(0.95);
+    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.6);
+  }
+
+  /* Fokus (accessibility) */
+  .delete-btn:focus {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.4);
+  }
+  .batafsil {
+    color: blue;
+    background-color: aqua;
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: linear-gradient(135deg, #449fef, #1c63b9);
+    color: #ffffff;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow:
+      0 6px 20px rgba(68, 188, 239, 0.45),
+      inset 0 0 0 rgba(255, 255, 255, 0);
+    transition: all 0.25s ease;
+  }
+</style>
+
+{% endblock %}

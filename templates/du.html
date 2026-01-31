@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Qarorni yangilash{% endblock %}
+
+{% block content %}
+<h2 class="form-title">✏️ Qarorni yangilash</h2>
+
+<form method="post" class="form-card">
+    {% csrf_token %}
+
+    {% for field in form %}
+        <div class="form-group">
+            <label for="{{ field.id_for_label }}">
+                {{ field.label }}
+            </label>
+            {{ field }}
+            {% if field.errors %}
+                <small class="error-text">
+                    {{ field.errors }}
+                </small>
+            {% endif %}
+        </div>
+    {% endfor %}
+
+    <div class="form-actions">
+        <button type="submit" class="btn-submit">
+            💾 Yangilash
+        </button>
+
+        <a href="{% url 'home' %}" class="btn-cancel">
+            Bekor qilish
+        </a>
+    </div>
+</form>
+{% endblock %}

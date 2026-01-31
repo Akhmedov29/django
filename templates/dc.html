@@ -1,0 +1,18 @@
+{% extends 'base.html' %} 
+{% block title %}Yangi qaror{% endblock %} 
+{% block content %}
+<h2 class="form-title">📝 Yangi qaror</h2>
+
+<form method="post" class="form-container">
+  {% csrf_token %} {{forms}} {% for field in form %}
+  <div class="form-group checkbox-group">
+    {{ field }}
+    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+    {% if field.errors %}
+    <small>{{ field.errors }}</small>
+    {% endif %}
+  </div>
+  {% endfor %} {{form.as_p}}
+  <button type="submit" class="btn-submit">Saqlash</button>
+</form>
+{% endblock %}

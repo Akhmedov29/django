@@ -1,0 +1,284 @@
+{% load static %}
+<!doctype html>
+<html lang="uz">
+  <head>
+    <meta charset="UTF-8" />
+    <title>{% block title %}Qarorlar Kundaligi{% endblock %}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- Google Font -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="{% static 'style.css' %}" />
+
+    <style>
+      /* Body gradient animatsiyasi */
+      body {
+        font-family: "Inter", sans-serif;
+        min-height: 100vh;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        color: #e5e5e5;
+
+        /* Gradient background */
+        background: linear-gradient(270deg, #1a1a2e, #162447, #1f4068, #1b1b2f);
+        background-size: 700% 700%;
+
+        /* Animatsiya */
+        animation: gradientShift 15s ease infinite;
+      }
+
+      /* Gradient shift animatsiyasi */
+      @keyframes gradientShift {
+        0% {
+          background-position: 0% 50%;
+        }
+        50% {
+          background-position: 100% 50%;
+        }
+        100% {
+          background-position: 0% 50%;
+        }
+      }
+
+      /* Navbar */
+      header {
+        background-color: rgba(31, 31, 31, 0.8);
+        border-bottom: 1px solid #333;
+        padding: 16px 32px;
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        backdrop-filter: blur(5px);
+      }
+
+      .nav-container {
+        max-width: 1100px;
+        margin: auto;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .logo {
+        font-size: 22px;
+        font-weight: 700;
+        color: #facc15; /* neon yellow */
+        text-decoration: none;
+        letter-spacing: 1px;
+        text-shadow:
+          0 0 4px #ffffff,
+          0 0 10px #9f998d;
+        animation: glow 2s ease-in-out infinite alternate;
+      }
+
+      /* Glow animatsiyasi */
+      @keyframes glow {
+        from {
+          text-shadow:
+            0 0 8px #facc15,
+            0 0 20px #f59e0b;
+        }
+        to {
+          text-shadow:
+            0 0 15px #facc15,
+            0 0 30px #f59e0b;
+        }
+      }
+
+      nav a {
+        margin-left: 20px;
+        text-decoration: none;
+        color: #e5e5e5;
+        font-weight: 500;
+        position: relative;
+        transition: all 0.3s ease;
+      }
+
+      nav a::after {
+        content: "";
+        position: absolute;
+        width: 0%;
+        height: 2px;
+        bottom: -4px;
+        left: 0;
+        background-color: #f59e0b;
+        transition: width 0.3s ease;
+      }
+
+      nav a:hover::after {
+        width: 100%;
+      }
+
+      nav a:hover {
+        color: #facc15;
+      }
+
+      /* Main content */
+      main {
+        flex: 1;
+        max-width: 900px;
+        margin: 32px auto;
+        padding: 0 16px;
+      }
+
+      /* Footer */
+      footer {
+        background-color: rgba(31, 31, 31, 0.8);
+        border-top: 1px solid #333;
+        text-align: center;
+        padding: 16px;
+        font-size: 14px;
+        color: #9ca3af;
+        backdrop-filter: blur(5px);
+      }
+
+      /* Form container */
+      .form-container {
+        background-color: rgba(31, 31, 50, 0.8);
+        padding: 30px 40px;
+        border-radius: 12px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        margin: 20px auto;
+        backdrop-filter: blur(8px);
+      }
+
+      /* Input and form fields */
+      .form-group {
+        margin-bottom: 20px;
+      }
+
+      .form-group label {
+        display: block;
+        margin-bottom: 6px;
+        font-weight: 600;
+        color: #cbd5e1;
+      }
+
+      .form-group input,
+      .form-group select,
+      .form-group textarea {
+        width: 100%;
+        padding: 12px 15px;
+        border: 1px solid #444;
+        border-radius: 8px;
+        font-size: 16px;
+        background-color: rgba(20, 20, 40, 0.8);
+        color: #e5e5e5;
+        transition: all 0.3s ease;
+      }
+
+      .form-group input:focus,
+      .form-group select:focus,
+      .form-group textarea:focus {
+        border-color: #facc15;
+        box-shadow: 0 0 10px rgba(250, 204, 21, 0.7);
+        outline: none;
+      }
+
+      /* Error messages */
+      .form-group small {
+        color: #f87171;
+        margin-top: 4px;
+        display: block;
+      }
+      .btn {
+        display: inline-block;
+        background: linear-gradient(
+          90deg,
+          #3b82f6,
+          #2563eb
+        ); /* ko‘k gradient */
+        color: white;
+        padding: 10px 18px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 600;
+        border: none;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3); /* yumshoqroq va kamroq */
+      }
+
+      /* Hover animatsiyasi */
+      .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 18px rgba(59, 130, 246, 0.45); /* subtle glow */
+      }
+
+      /* Secondary buttons */
+      .btn-secondary {
+        background: linear-gradient(90deg, #64748b, #475569);
+        color: #e5e5e5;
+        box-shadow: 0 4px 12px rgba(71, 85, 105, 0.3);
+      }
+
+      .btn-secondary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 18px rgba(71, 85, 105, 0.45);
+      }
+
+      /* Responsive */
+      @media (max-width: 640px) {
+        main {
+          padding: 0 12px;
+        }
+
+        .form-container {
+          padding: 25px 20px;
+        }
+
+        nav a {
+          margin-left: 12px;
+        }
+      }
+    </style>
+
+    {% block extra_css %}{% endblock %}
+  </head>
+  <body>
+    <div id="welcome-overlay" style="display: none">
+      <h1>Saytimizga xush kelibsiz</h1>
+    </div>
+
+    <header>
+      <div class="nav-container">
+        <a href="/" class="logo">📘 Qarorlar Kundaligi</a>
+        <nav>
+          <a href="{% url 'home' %}">Bosh sahifa</a>
+          <a href="{% url 'decision_create' %}">Yangi qaror</a>
+          <a href="{% url 'decision_list' %}">Qarorlar</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      {% block content %}
+      <!-- Sahifa kontenti shu yerda -->
+      {% endblock %}
+    </main>
+
+    <footer>
+      © {{ year|default:2026 }} Qarorlar Kundaligi — Ongli qarorlar sari
+    </footer>
+
+    {% block extra_js %}{% endblock %}
+    <script>
+      const overlay = document.getElementById("welcome-overlay");
+
+      // Agar oldin ko'rsatilmagan bo'lsa
+      if (!localStorage.getItem("welcomeShown")) {
+        overlay.style.display = "flex";
+
+        setTimeout(() => {
+          overlay.classList.add("fade-out");
+          localStorage.setItem("welcomeShown", "true");
+        }, 5000);
+      }
+    </script>
+  </body>
+</html>
